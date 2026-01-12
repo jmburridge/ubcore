@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="GDMLSchema/gdml.xsd">
+
+    <!-- Define Materials -->
+    <materials>
+        <!-- Elements -->
+        <element name="Carbon" Z="6">
+            <atom unit="g/mole" value="12.01"/>
+        </element>
+        
+        <element name="Hydrogen" Z="1">
+            <atom unit="g/mole" value="1.008"/>
+        </element>
+
+        <element name="Nitrogen" Z="7">
+            <atom unit="g/mole" value="14.0067"/>
+        </element>
+
+        <element name="Oxygen" Z="8">
+            <atom unit="g/mole" value="15.999"/>
+        </element>
+
+        <element name="Argon" Z="18">
+            <atom unit="g/mole" value="39.948"/>
+        </element>
+
+        <!-- Material: CH2 (polyethylene) -->
+        <material name="CH2" state="solid">
+            <D unit="g/cm3" value="0.9"/>  <!-- Approximate density for polyethylene -->
+            <fraction n="0.333333" ref="Carbon"/>
+            <fraction n="0.666666" ref="Hydrogen"/>
+        </material>
+
+        <!-- Air (simplified) -->
+        <material name="G4_AIR">
+            <D unit="g/cm3" value="1.20479e-3"/>
+            <fraction n="0.755267" ref="Nitrogen"/>
+            <fraction n="0.231781" ref="Oxygen"/>
+            <fraction n="0.012827" ref="Argon"/>
+            <fraction n="0.000125" ref="Carbon"/>
+        </material>
+    </materials>
+
+    <!-- Define Solids -->
+    <solids>
+        <!-- MiniBooNE Sphere: 6.096 m radius -->
+        <sphere name="CH2_Sphere" rmin="0" rmax="609.6" startphi="0" deltaphi="360"
+                starttheta="0" deltatheta="180" lunit="cm" aunit="deg"/>
+
+        <!-- World volume -->
+        <box name="World_Box" x="2000" y="2000" z="2000" lunit="cm"/>
+    </solids>
+
+    <!-- Structure -->
+    <structure>
+        <!-- CH2 sphere volume -->
+        <volume name="CH2_Volume">
+            <materialref ref="CH2"/>
+            <solidref ref="CH2_Sphere"/>
+        </volume>
+
+        <!-- World volume -->
+        <volume name="volWorld">
+            <materialref ref="G4_AIR"/>
+            <solidref ref="World_Box"/>
+            <physvol>
+                <volumeref ref="CH2_Volume"/>
+                <position name="CH2_Pos" x="0" y="0" z="5000" unit="cm"/>
+            </physvol>
+        </volume>
+    </structure>
+
+    <!-- Setup -->
+    <setup name="Default" version="1.0">
+        <world ref="volWorld"/>
+    </setup>
+
+</gdml>
